@@ -17,7 +17,7 @@ class BalanceController extends Controller
             return [
                 'id' => $student->id,
                 'name' => $student->full_name,
-                'fee_type' => $feeTypes->count() === 1 ? $feeTypes->first() : 'Mixed Fees',
+                'fee_type' => $feeTypes->count() === 0 ? 'No Payments' : ($feeTypes->count() === 1 ? $feeTypes->first() : 'Mixed Fees'),
                 'total_fee' => $student->total_due,
                 'amount_paid' => $student->amount_paid,
                 'balance' => $student->remaining_balance,
@@ -47,6 +47,17 @@ class BalanceController extends Controller
 
         $balances = $balances->values();
 
+        $perPage = 10;
+        $page = \Illuminate\Pagination\Paginator::resolveCurrentPage('page') ?: 1;
+        $pagedBalances = $balances->slice(($page - 1) * $perPage, $perPage)->values();
+        $paginatedBalances = new \Illuminate\Pagination\LengthAwarePaginator(
+            $pagedBalances, 
+            $balances->count(), 
+            $perPage, 
+            $page, 
+            ['path' => \Illuminate\Pagination\Paginator::resolveCurrentPath(), 'query' => $request->query()]
+        );
+
         $highBalanceAlerts = $balances
             ->filter(fn ($item) => $item['balance'] > 10000)
             ->take(10)
@@ -59,7 +70,7 @@ class BalanceController extends Controller
             ->all();
 
         return view('balances.index', [
-            'balances' => $balances,
+            'balances' => $paginatedBalances,
             'highBalanceAlerts' => $highBalanceAlerts,
         ]);
     }

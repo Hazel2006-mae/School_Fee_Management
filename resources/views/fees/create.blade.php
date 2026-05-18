@@ -47,6 +47,7 @@
                     <label for="grade_level" class="form-label">Grade Level / Year</label>
                     <select id="grade_level" name="grade_level" class="form-input" required>
                         <option value="">Select grade level</option>
+                        <option value="All level" {{ old('grade_level') === 'All level' ? 'selected' : '' }}>All level</option>
                         <option value="1st Year" {{ old('grade_level') === '1st Year' ? 'selected' : '' }}>1st Year</option>
                         <option value="2nd Year" {{ old('grade_level') === '2nd Year' ? 'selected' : '' }}>2nd Year</option>
                         <option value="3rd Year" {{ old('grade_level') === '3rd Year' ? 'selected' : '' }}>3rd Year</option>
@@ -55,8 +56,15 @@
                 </div>
 
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label for="program" class="form-label">Program</label>
-                    <input type="text" id="program" name="program" value="{{ old('program') }}" class="form-input" placeholder="e.g., BSIT, BSCS" required>
+                    <label for="program_id" class="form-label">Program</label>
+                    <select id="program_id" name="program_id" class="form-input">
+                        <option value="">All Program</option>
+                        @foreach($programs as $program)
+                            <option value="{{ $program->id }}" {{ old('program_id') == $program->id ? 'selected' : '' }}>
+                                {{ $program->code }} — {{ $program->name }}
+                            </option>
+                        @endforeach
+                    </select>
                 </div>
 
                 {{-- Schedule --}}

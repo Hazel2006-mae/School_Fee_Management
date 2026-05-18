@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['student_id', 'full_name', 'grade_level', 'section', 'guardian_name', 'guardian_contact', 'total_due', 'program'])]
+#[Fillable(['student_id', 'full_name', 'grade_level', 'section', 'guardian_name', 'guardian_contact', 'total_due', 'program_id'])]
 class Student extends Model
 {
     use HasFactory;
@@ -18,13 +18,21 @@ class Student extends Model
         'total_due' => 'decimal:2',
     ];
 
+    public function program()
+    {
+        return $this->belongsTo(Program::class);
+    }
+
     /**
      * Calculate and update the student's total due based on matching mandatory fee structures.
      */
     public function calculateTotalDue(): void
     {
-        $mandatoryFees = FeeStructure::where('grade_level', $this->grade_level)
-            ->where('program', $this->program)
+        $mandatoryFees = FeeStructure::whereIn('grade_level', [$this->grade_level, 'All level'])
+            ->where(function ($query) {
+                $query->where('program_id', $this->program_id)
+                    ->orWhereNull('program_id');
+            })
             ->where('category', 'mandatory')
             ->sum('amount');
 

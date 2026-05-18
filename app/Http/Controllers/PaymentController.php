@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StorePaymentRequest;
 use App\Models\Payment;
 use App\Models\Student;
+use App\Models\FeeStructure;
 use Illuminate\Http\Request;
 
 class PaymentController extends Controller
@@ -25,12 +26,12 @@ class PaymentController extends Controller
             $query->whereHas('student', fn ($q) => $q->where('full_name', 'like', '%'.$request->student.'%'));
         }
 
-        $payments = $query->paginate(12)->withQueryString();
+        $payments = $query->paginate(10)->withQueryString();
 
         return view('payments.index', [
             'payments' => $payments,
             'methods' => Payment::PAYMENT_METHODS,
-            'feeTypes' => Payment::FEE_TYPES,
+            'feeTypes' => FeeStructure::distinct()->pluck('fee_type'),
         ]);
     }
 
@@ -39,7 +40,7 @@ class PaymentController extends Controller
         return view('payments.create', [
             'students' => Student::orderBy('full_name')->get(),
             'methods' => Payment::PAYMENT_METHODS,
-            'feeTypes' => Payment::FEE_TYPES,
+            'feeTypes' => FeeStructure::distinct()->pluck('fee_type'),
         ]);
     }
 

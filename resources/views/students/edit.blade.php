@@ -56,8 +56,15 @@
                 </div>
 
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label for="program" class="form-label">Program / Course</label>
-                    <input type="text" id="program" name="program" value="{{ old('program', $student->program) }}" class="form-input" placeholder="e.g., BSIT, BSCS, BSA" required>
+                    <label for="program_id" class="form-label">Program / Course</label>
+                    <select id="program_id" name="program_id" class="form-input" required>
+                        <option value="">Select program</option>
+                        @foreach($programs as $program)
+                            <option value="{{ $program->id }}" {{ old('program_id', $student->program_id) == $program->id ? 'selected' : '' }}>
+                                {{ $program->code }} — {{ $program->name }}
+                            </option>
+                        @endforeach
+                    </select>
                 </div>
 
                 <div class="form-group" style="margin-bottom: 0;">
@@ -78,8 +85,8 @@
                     </div>
 
                     <div class="form-group" style="margin-bottom: 0;">
-                        <label for="guardian_contact" class="form-label">Contact Details (Phone / Email)</label>
-                        <input type="text" id="guardian_contact" name="guardian_contact" value="{{ old('guardian_contact', $student->guardian_contact) }}" class="form-input" placeholder="e.g., 0917 123 4567" required>
+                        <label for="guardian_contact" class="form-label">Contact Number</label>
+                        <input type="number" id="guardian_contact" name="guardian_contact" value="{{ old('guardian_contact', $student->guardian_contact) }}" class="form-input" placeholder="e.g., 09171234567" required>
                     </div>
                 </div>
             </div>

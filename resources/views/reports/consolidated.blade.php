@@ -104,5 +104,8 @@
                 </tbody>
             </table>
         </div>
+        <div style="padding: 1rem 1.5rem; border-top: 1px solid var(--border);">
+            {{ $students->links() }}
+        </div>
     </div>
 @endsection

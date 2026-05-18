@@ -13,7 +13,7 @@ class FeeStructure extends Model
         'fee_type',
         'amount',
         'grade_level',
-        'program',
+        'program_id',
         'academic_year',
         'semester',
         'category',
@@ -22,4 +22,9 @@ class FeeStructure extends Model
     protected $casts = [
         'amount' => 'decimal:2',
     ];
+
+    public function program()
+    {
+        return $this->belongsTo(Program::class);
+    }
 }

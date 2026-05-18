@@ -78,7 +78,7 @@
     {{-- Data Table --}}
     <div class="card">
         <div class="card-header">
-            <div class="card-title">Student Balances ({{ $balances->count() }} results)</div>
+            <div class="card-title">Student Balances ({{ $balances->total() }} results)</div>
         </div>
         <div style="overflow-x: auto;">
             <table class="data-table">
@@ -133,10 +133,8 @@
         </div>
         
         {{-- Results Summary --}}
-        <div style="padding: 1rem 1.5rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
-            <div style="font-size: 0.875rem; color: var(--text-muted);">
-                Showing {{ $balances->count() }} of {{ $balances->count() }} results
-            </div>
+        <div style="padding: 1rem 1.5rem; border-top: 1px solid var(--border);">
+            {{ $balances->links() }}
         </div>
     </div>
 @endsection

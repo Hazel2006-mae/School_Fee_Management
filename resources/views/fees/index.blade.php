@@ -21,6 +21,7 @@
                     <label for="grade_level" class="form-label" style="display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.875rem;">Grade Level</label>
                     <select id="grade_level" name="grade_level" class="search-field" style="width: 100%;">
                         <option value="">All Grades</option>
+                        <option value="All level" {{ request('grade_level') === 'All level' ? 'selected' : '' }}>All level</option>
                         <option value="1st Year" {{ request('grade_level') === '1st Year' ? 'selected' : '' }}>1st Year</option>
                         <option value="2nd Year" {{ request('grade_level') === '2nd Year' ? 'selected' : '' }}>2nd Year</option>
                         <option value="3rd Year" {{ request('grade_level') === '3rd Year' ? 'selected' : '' }}>3rd Year</option>
@@ -68,7 +69,7 @@
                                 <td style="font-weight: 600; color: #1e293b;">{{ $fee->fee_type }}</td>
                                 <td style="color: #475569;">₱{{ number_format($fee->amount, 2) }}</td>
                                 <td>{{ $fee->grade_level }}</td>
-                                <td>{{ $fee->program }}</td>
+                                <td>{{ $fee->program ? $fee->program->code : 'All Program' }}</td>
                                 <td>{{ $fee->academic_year }}</td>
                                 <td>{{ $fee->semester }}</td>
                                 <td>

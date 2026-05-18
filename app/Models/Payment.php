@@ -14,7 +14,6 @@ class Payment extends Model
     use HasFactory;
 
     public const PAYMENT_METHODS = ['Cash', 'Check', 'Online'];
-    public const FEE_TYPES = ['Tuition Fee', 'Miscellaneous Fee', 'Laboratory Fee', 'Uniform Fee', 'Other'];
 
     protected $casts = [
         'amount' => 'decimal:2',

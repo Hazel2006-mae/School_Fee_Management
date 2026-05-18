@@ -70,6 +70,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
         Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
         
+        // Programs (Admin Only)
+        Route::post('/programs', [\App\Http\Controllers\ProgramController::class, 'store'])->name('programs.store');
+
         // Students - Admin specific (Create/Edit/Delete)
         Route::get('/students/create', [StudentController::class, 'create'])->name('students.create');
         Route::post('/students', [StudentController::class, 'store'])->name('students.store');

@@ -165,8 +165,19 @@ class ReportController extends Controller
             ];
         });
 
+        $perPage = 10;
+        $page = \Illuminate\Pagination\Paginator::resolveCurrentPage('page') ?: 1;
+        $pagedData = $data->slice(($page - 1) * $perPage, $perPage)->values();
+        $paginatedData = new \Illuminate\Pagination\LengthAwarePaginator(
+            $pagedData, 
+            $data->count(), 
+            $perPage, 
+            $page, 
+            ['path' => \Illuminate\Pagination\Paginator::resolveCurrentPath(), 'query' => request()->query()]
+        );
+
         return view('reports.consolidated', [
-            'students' => $data,
+            'students' => $paginatedData,
             'totalStudents' => $students->count(),
             'totalAssessment' => $students->sum('total_due'),
             'totalCollected' => $students->sum(fn($s) => $s->amount_paid),

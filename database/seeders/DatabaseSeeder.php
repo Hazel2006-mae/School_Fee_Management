@@ -17,16 +17,24 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call([
+            UserSeeder::class,
+        ]);
+
         User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        $bscs = \App\Models\Program::where('code', 'BSCS')->first();
+        $bsit = \App\Models\Program::where('code', 'BSIT')->first();
 
         $students = [
             [
                 'student_id' => 'S2026001',
                 'full_name' => 'Alice Johnson',
                 'grade_level' => '1st Year',
+                'program_id' => $bscs ? $bscs->id : null,
                 'section' => 'BSCS-B',
                 'guardian_name' => 'Mary Johnson',
                 'guardian_contact' => '555-0101',
@@ -36,6 +44,7 @@ class DatabaseSeeder extends Seeder
                 'student_id' => 'S2026002',
                 'full_name' => 'Bob Williams',
                 'grade_level' => '2nd Year',
+                'program_id' => $bsit ? $bsit->id : null,
                 'section' => 'BSIT-A',
                 'guardian_name' => 'John Williams',
                 'guardian_contact' => '555-0102',
@@ -45,6 +54,7 @@ class DatabaseSeeder extends Seeder
                 'student_id' => 'S2026003',
                 'full_name' => 'Charlie Brown',
                 'grade_level' => '3rd Year',
+                'program_id' => $bsit ? $bsit->id : null,
                 'section' => 'BSCPE',
                 'guardian_name' => 'Patricia Brown',
                 'guardian_contact' => '555-0103',

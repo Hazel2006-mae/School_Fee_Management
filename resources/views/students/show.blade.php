@@ -36,7 +36,7 @@
                 </div>
                 <div class="rounded-3xl bg-slate-50 p-5">
                     <p class="text-xs uppercase tracking-[0.2em] text-slate-500">Program</p>
-                    <p class="mt-3 text-lg font-semibold text-slate-900">{{ $student->program }}</p>
+                    <p class="mt-3 text-lg font-semibold text-slate-900">{{ $student->program ? $student->program->code : '—' }}</p>
                 </div>
                 <div class="rounded-3xl bg-slate-50 p-5">
                     <p class="text-xs uppercase tracking-[0.2em] text-slate-500">Section</p>

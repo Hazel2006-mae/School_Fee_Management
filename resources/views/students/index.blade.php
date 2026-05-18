@@ -14,6 +14,9 @@
                     <a href="{{ route('students.export') }}" class="btn btn-outline" style="white-space: nowrap; padding: 0.75rem 1.5rem;">
                         <i class="bi bi-file-earmark-arrow-down"></i> Export CSV
                     </a>
+                    <button type="button" onclick="openProgramModal()" class="btn btn-outline" style="white-space: nowrap; padding: 0.75rem 1.5rem; color: var(--accent); border-color: var(--accent);">
+                        <i class="bi bi-plus-circle-fill"></i> Add Program
+                    </button>
                     <a href="{{ route('students.create') }}" class="btn btn-primary" style="white-space: nowrap; padding: 0.75rem 1.5rem;">
                         <i class="bi bi-person-plus-fill"></i> Add New Student
                     </a>
@@ -60,9 +63,9 @@
                                 </td>
                                 <td>{{ $student->grade_level }}</td>
                                 <td>
-                                    <span style="font-weight: 600; color: var(--text-main);">{{ $student->program ?: '—' }}</span>
+                                    <span style="font-weight: 600; color: var(--text-main);">{{ $student->program ? $student->program->code : '—' }}</span>
                                 </td>
-                                <td><span class="badge" style="background: #f1f5f9; color: var(--text-main);">{{ $student->section }}</span></td>
+                                <td><span class="badge" style="background: #f1f5f9; color: var(--text-main);padding: 0.4rem 1rem; white-space: nowrap;">{{ $student->section }}</span></td>
                                 <td>
                                     <div style="font-size: 0.875rem; font-weight: 600;">{{ $student->guardian_name }}</div>
                                     <div style="font-size: 0.75rem; color: var(--text-muted);">{{ $student->guardian_contact }}</div>
@@ -105,4 +108,89 @@
                 </div>
             @endif
         </div>
+
+    {{-- Add Program Modal (Admin Only) --}}
+    @if(Auth::user()->role === 'admin')
+    <div id="programModal" style="display: none; position: fixed; inset: 0; z-index: 1000; align-items: center; justify-content: center; padding: 1.5rem;">
+        {{-- Backdrop --}}
+        <div onclick="closeProgramModal()" style="position: absolute; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(8px); transition: all 0.3s ease;"></div>
+        
+        {{-- Modal Box --}}
+        <div style="position: relative; background: white; width: 100%; max-width: 500px; border-radius: 1.5rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); overflow: hidden; transform: scale(0.95); opacity: 0; transition: all 0.3s ease; border: 1px solid rgba(226, 232, 240, 0.8);" id="programModalBox">
+            {{-- Modal Header --}}
+            <div style="padding: 1.5rem 2rem; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; background: #fafafa;">
+                <div>
+                    <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800; color: var(--primary);">Add New Program</h3>
+                    <p style="margin: 0.25rem 0 0 0; font-size: 0.75rem; color: var(--text-muted);">Create a master program option for student enrollment and billing.</p>
+                </div>
+                <button type="button" onclick="closeProgramModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">
+                    <i class="bi bi-x-lg" style="font-size: 1.25rem;"></i>
+                </button>
+            </div>
+            
+            {{-- Modal Body --}}
+            <form action="{{ route('programs.store') }}" method="POST" style="margin: 0;">
+                @csrf
+                <div style="padding: 2rem; display: flex; flex-direction: column; gap: 1.25rem;">
+                    
+                    {{-- Validation Errors inside Modal --}}
+                    @if($errors->has('code') || $errors->has('name'))
+                        <div style="background: #fef2f2; border: 1px solid #fca5a5; border-radius: 0.75rem; padding: 1rem; color: #b91c1c; font-size: 0.875rem;">
+                            <ul style="margin: 0; padding-left: 1.25rem;">
+                                @foreach($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <div>
+                        <label for="modal_code" style="display: block; font-size: 0.875rem; font-weight: 700; color: var(--primary); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">Program Code</label>
+                        <input type="text" id="modal_code" name="code" value="{{ old('code') }}" required placeholder="e.g., BSIT" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: 0.75rem; font-size: 1rem; transition: border-color 0.2s;" oninput="this.value = this.value.toUpperCase()">
+                        <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; display: block;">Letters, numbers, spaces, or dashes only. Will be auto-capitalized.</span>
+                    </div>
+
+                    <div>
+                        <label for="modal_name" style="display: block; font-size: 0.875rem; font-weight: 700; color: var(--primary); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">Program Name</label>
+                        <input type="text" id="modal_name" name="name" value="{{ old('name') }}" required placeholder="e.g., Bachelor of Science in Information Technology" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: 0.75rem; font-size: 1rem; transition: border-color 0.2s;">
+                    </div>
+                </div>
+
+                {{-- Modal Footer --}}
+                <div style="padding: 1.5rem 2rem; border-top: 1px solid #f1f5f9; display: flex; justify-content: flex-end; gap: 0.75rem; background: #fafafa;">
+                    <button type="button" onclick="closeProgramModal()" class="btn btn-outline" style="padding: 0.5rem 1.25rem;">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1.5rem;">Save Program</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openProgramModal() {
+            const modal = document.getElementById('programModal');
+            const box = document.getElementById('programModalBox');
+            modal.style.display = 'flex';
+            setTimeout(() => {
+                box.style.transform = 'scale(1)';
+                box.style.opacity = '1';
+            }, 10);
+        }
+
+        function closeProgramModal() {
+            const modal = document.getElementById('programModal');
+            const box = document.getElementById('programModalBox');
+            box.style.transform = 'scale(0.95)';
+            box.style.opacity = '0';
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 300);
+        }
+
+        @if($errors->has('code') || $errors->has('name'))
+            window.addEventListener('DOMContentLoaded', () => {
+                openProgramModal();
+            });
+        @endif
+    </script>
+    @endif
 @endsection
